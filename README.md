@@ -1,138 +1,105 @@
-<<<<<<< HEAD
-# 🚀 ETL Financial Pipeline with Airflow + MongoDB + Gemini + Streamlit
+# 📚 Sistema Web de Gestión y Consulta de Información
 
-This project runs a complete ETL pipeline that extracts financial and economic data from public APIs, processes it with Airflow, stores it in MongoDB, analyzes it using Google's Gemini API, and visualizes the results with Streamlit.
+Este proyecto es un sistema web funcional que permite organizar, etiquetar, buscar y visualizar información cargada desde un archivo CSV estructurado. Se basa en una arquitectura distribuida con **Airflow**, **MongoDB**, y **Streamlit**, y fue diseñado para facilitar la consulta y administración de datos de forma accesible y usable.
 
--------------------------------------------------------------------------------
+---
 
-📁 Project Structure
+## 🚀 ¿Cómo usar el sistema?
+
+Siga estos pasos:
+
+### 1. 📦 Iniciar Docker por primera vez
+
+Abra una terminal dentro del proyecto y ejecute:
+
+```bash
+docker compose up init
 ```
-project/
-├── app/
-│   ├── Dockerfile               # Streamlit image
-│   ├── pages/
-│   │   └── dashboard.py         # Streamlit dashboard
-│   └── requirements.txt
-├── dags/
-│   └── main_pipeline.py         # Main Airflow DAG
-├── src/
-│   └── frankfurter/
-│       ├── analyze_gemini.py
-│       ├── extract.py
-│       ├── load.py
-│       ├── transform.py
-│       └── __init__.py
-├── docker-compose.yml
-├── Dockerfile                   # Airflow image
-├── requirements.txt
-└── README.md
+
+Este paso prepara el entorno (bases de datos, volumenes, etc.).
+
+### 2. ▶️ Iniciar el sistema normalmente
+
+Una vez terminado el paso anterior, arranque el sistema con:
+
+```bash
+docker compose up
 ```
--------------------------------------------------------------------------------
 
-⚙️ Requirements
+---
 
-- Docker and Docker Compose installed
-- Gemini API key (optional if not using Gemini analysis)
+### 3. 🌐 Abrir Airflow en el navegador
 
--------------------------------------------------------------------------------
+Ingrese a: [http://localhost:8080](http://localhost:8080)
 
-🚀 How to Initialize the Project
+Inicie sesión con:
 
-1. Clone the repository
+- **Usuario:** `airflow`
+- **Contraseña:** `airflow`
 
-    git clone https://github.com/Giobbva/etl_stramlitairflow_gemini.git
-    
-    cd etl-finance-project/project
+Una vez dentro:
 
-2. Initialize Airflow's database
+- Busque el DAG llamado `etl_mynta_csv_to_mongodb`
+- Haga clic en el botón ▶️ (Run) en la columna de la derecha
 
-    docker compose up init
+Esto iniciará la carga y limpieza del archivo CSV automáticamente.
 
-    📝 This command initializes Airflow's metadata DB. Run it before anything else.
+---
 
-3. Build and start all containers
+### 4. 🧾 Ver el catálogo en Streamlit
 
-    docker compose up --build
+Después de ejecutar el DAG con éxito, abra en el navegador:
 
-    ✅ Wait a few minutes until all services (Airflow, MongoDB, Streamlit) are ready.
+```
+http://localhost:8501
+```
 
-4. Create an Airflow user (only once)
+Ahí podrá navegar el catálogo con filtros, búsqueda, categorías y etiquetas.
 
-    docker compose exec webserver airflow users create \
-      --username airflow \
-      --password airflow \
-      --firstname Admin \
-      --lastname User \
-      --role Admin \
-      --email admin@example.com
+---
 
-5. To restart de creation of the docker
-    
-    docker compose down --volumes --remove-orphans
+## 🛠️ ¿Y si algo no funciona?
 
--------------------------------------------------------------------------------
+A veces, el contenedor de Airflow no tiene permisos para escribir en la carpeta `data`.
 
-🌐 Web Interfaces
+Si ve un error tipo `PermissionError` al guardar el archivo limpio:
 
-Service        | URL                    | User / Password
----------------|------------------------|---------------------
-Airflow UI     | http://localhost:8080  | airflow / airflow
-Streamlit App  | http://localhost:8501  | —
-MongoDB Shell  | via Docker             | root / example
+### 5. 🛡️ Reparar permisos (solo si hay error)
 
--------------------------------------------------------------------------------
+Ejecute este comando en terminal (desde el directorio `project`):
 
-🔁 ETL Pipeline Flow
+```bash
+chmod 777 -R logs
+```
+```bash
+chmod 777 -R data
+```
 
-Stage      | Description                                                   | MongoDB DB / Collection
------------|---------------------------------------------------------------|-----------------------------
-Extract    | Pulls data from APIs (Frankfurter, CoinGecko, World Bank)     | — (data held in memory)
-Load       | Saves raw data into `etl_raw.*` collections                   | `etl_raw`
-Transform  | Reads from `etl_raw`, processes data into `etl_processed.*`   | `etl_processed`
-Gemini     | Reads from `etl_processed`, generates summary                 | `etl_summary.summary`
-Dashboard  | Reads from `etl_processed` and `etl_summary` for display      | Both
+Esto da permisos de lectura/escritura a la carpeta `data` y `logs`.
 
--------------------------------------------------------------------------------
+---
 
-🔐 Set Gemini API Key (if needed)
+### 6. 🧹 Resetear todo en caso de errores
 
-    docker compose exec webserver airflow variables set gemini_api_key YOUR_API_KEY
+Si algo falla o no carga correctamente, puede hacer un reinicio limpio:
 
--------------------------------------------------------------------------------
+```bash
+docker compose down --remove-orphans
+docker compose up init
+docker compose up
+```
 
-🧪 Useful Commands
+Después de eso, repita los pasos 3 y 4.
 
-- View Airflow logs:
+---
 
-    docker compose logs webserver
+## 👩‍💻 Tecnologías usadas
 
-- Enter MongoDB shell:
+- **Apache Airflow**: orquestación de procesos ETL
+- **MongoDB**: almacenamiento no relacional
+- **Streamlit**: visualización interactiva del catálogo
+- **Docker**: contenerización del sistema
 
-    docker exec -it mongodb mongosh -u root -p example --authenticationDatabase admin
+---
 
-- Explore MongoDB databases:
-
-    show dbs
-    use etl_processed
-    show collections
-    db.crypto_rates.findOne()
-
--------------------------------------------------------------------------------
-
-✅ Project Status
-
-- ✅ DAG working end-to-end
-- ✅ Raw and processed data separated in MongoDB
-- ✅ Gemini summary created and stored
-- ✅ Streamlit dashboard displays data
-
--------------------------------------------------------------------------------
-
-📝 Notes
-
-This architecture supports real-time or batch extensions and is ideal for data engineering practice, academic use, or rapid prototyping of data pipelines.
-
-=======
-# etl_stramlitairflow_gemini
-Giovanni Rafael Soriano Pacheco project where I used dags with airflow and it is charged to streamlit by mongo
->>>>>>> 7fd6d6be8c97dc74eba2851806e9e1e8cb84584b
+> Este sistema fue diseñado para ser fácilmente entendible, ejecutable en pocos pasos, y demostrable en cualquier máquina con Docker instalado.

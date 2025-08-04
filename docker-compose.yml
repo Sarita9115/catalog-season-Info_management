@@ -26,8 +26,6 @@ services:
     depends_on:
       - postgres
       - mongo
-    env_file:
-      - .env
     environment:
       AIRFLOW__CORE__EXECUTOR: LocalExecutor
       AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres/airflow
@@ -41,6 +39,7 @@ services:
       - ./dags:/opt/airflow/dags
       - ./logs:/opt/airflow/logs
       - ./src:/opt/airflow/src    
+      - ./data:/opt/airflow/data
     ports:
       - "8080:8080"
     command: webserver
@@ -50,8 +49,6 @@ services:
     depends_on:
       - postgres
       - mongo
-    env_file:
-      - .env
     environment:
       AIRFLOW__CORE__EXECUTOR: LocalExecutor
       AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres/airflow
@@ -61,6 +58,7 @@ services:
       - ./dags:/opt/airflow/dags
       - ./logs:/opt/airflow/logs
       - ./src:/opt/airflow/src  
+      - ./data:/opt/airflow/data
     command: scheduler
 
   streamlit:
@@ -69,6 +67,7 @@ services:
       - "8501:8501"
     volumes:
       - ./app:/app
+      - ./data:/app/data
     depends_on:
       - mongo
 
@@ -76,8 +75,6 @@ services:
     build: .
     depends_on:
       - postgres
-    env_file:
-      - .env
     entrypoint: ["airflow", "db", "init"]
     environment:
       AIRFLOW__CORE__EXECUTOR: LocalExecutor
@@ -86,13 +83,12 @@ services:
       - ./dags:/opt/airflow/dags
       - ./logs:/opt/airflow/logs
       - ./src:/opt/airflow/src  
+      - ./data:/opt/airflow/data
 
   create-user:
     build: .
     depends_on:
       - postgres
-    env_file:
-      - .env
     entrypoint: bash -c "airflow users create --username airflow --firstname Admin --lastname User --role Admin --email admin@example.com --password airflow"
     environment:
       AIRFLOW__CORE__EXECUTOR: LocalExecutor
@@ -101,7 +97,7 @@ services:
       - ./dags:/opt/airflow/dags
       - ./logs:/opt/airflow/logs
       - ./src:/opt/airflow/src  
-
+      - ./data:/opt/airflow/data
 volumes:
   postgres_data:
   mongo_data:
